@@ -1,5 +1,6 @@
 import { createContext, useState } from "react";
 import { baseUrl } from "../baseUrl";
+import { useNavigate } from "react-router-dom";
 
 export const AppContext = createContext();
 
@@ -8,16 +9,24 @@ export default function AppContextProvider({ children }) {
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(null);
+  const navigation = useNavigate();
 
   //data filling
 
-  async function fetchBlogPosts(page = 1) {
+  async function fetchBlogPosts(page = 1, tag = null, category) {
     setLoading(true);
     let url = `${baseUrl}?page=${page}`;
+    if (tag) {
+      url += `&tag=${tag}`;
+    }
+    if (category) {
+      url += `&category=${category}`;
+    }
     try {
       const result = await fetch(url);
       const data = await result.json();
       console.log(data);
+      console.log(data.totalPages);
       setPage(data.page);
       setPosts(data.posts);
       setTotalPages(data.totalPages);
@@ -31,8 +40,8 @@ export default function AppContextProvider({ children }) {
   }
 
   function handlePageChange(page) {
+    navigation({ search: `?page=${page}` });
     setPage(page);
-    fetchBlogPosts(page);
   }
 
   const value = {
@@ -42,6 +51,7 @@ export default function AppContextProvider({ children }) {
     setPosts,
     page,
     setPage,
+    totalPages,
     setTotalPages,
     handlePageChange,
     fetchBlogPosts,

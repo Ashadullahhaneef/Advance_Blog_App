@@ -3,6 +3,8 @@ import { AppContext } from "../context/AppContext";
 
 const Pagination = () => {
   const { page, totalPages, handlePageChange } = useContext(AppContext);
+  // console.log("page = " + page);
+  // console.log("totalpages = " + totalPages);
 
   return (
     <div className="w-full flex justify-center items-center border-2 fixed bottom-0 bg-white">

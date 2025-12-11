@@ -1,23 +1,48 @@
 import { useContext, useEffect } from "react";
 import "./App.css";
-import Blogs from "./components/Blogs";
-import Header from "./components/Header";
-import Pagination from "./components/Pagination";
 import { AppContext } from "./context/AppContext";
+import { Routes, Route, useSearchParams, useLocation } from "react-router-dom";
+import Home from "./Pages/Home";
+import TagPage from "./Pages/TagPage";
+import CategoryPage from "./Pages/CategoryPage";
+import BlogPage from "./Pages/BlogPage";
 
 function App() {
   const { fetchBlogPosts } = useContext(AppContext);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const locations = useLocation();
 
   useEffect(() => {
-    fetchBlogPosts();
-  }, []);
+    const page = searchParams.get("page") ?? 1;
+    if (locations.pathname.includes("tags")) {
+      //iska matlab tag wala page show karna hai
+      const tag = locations.pathname.split("/").at(-1).replaceAll("-", " ");
+      fetchBlogPosts(Number(page), tag);
+    } else if (locations.pathname.includes("categories")) {
+      const category = locations.pathname
+        .split("/")
+        .at(-1)
+        .replaceAll("-", " ");
+      fetchBlogPosts(Number(page), null, category);
+    } else {
+      fetchBlogPosts(Number(page));
+    }
+  }, [locations.pathname, locations.search]); //locations.search se mujhe url me page number find hota hai
+
+  // return
+  // <div className="w-full h-full flex flex-col gap-y-1 justify-center items-center">
+  //   <Header />
+  //   <Blogs />
+  //   <Pagination />
+  // </div>
 
   return (
-    <div className="w-full h-full flex flex-col gap-y-1 justify-center items-center">
-      <Header />
-      <Blogs />
-      <Pagination />
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/blog/:blogId" element={<BlogPage />} />
+      <Route path="/tags/:tag" element={<TagPage />} />
+      <Route path="/categories/:category" element={<CategoryPage />} />
+    </Routes>
   );
 }
 

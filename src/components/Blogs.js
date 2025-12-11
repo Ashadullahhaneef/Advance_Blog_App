@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import { AppContext } from "../context/AppContext";
 import Spinner from "./Spinner";
+import BlogDetails from "./BlogDetails";
 
 const Blogs = () => {
   //consuming
@@ -16,7 +17,8 @@ const Blogs = () => {
         </div>
       ) : (
         posts.map((post) => (
-          <div key={post.id}>
+          <BlogDetails key={post.id} post={post} />
+          /* <div key={post.id}>
             <p className="font-bold font-lg text-red-700">{post.title}</p>
             <p className="text-sm mt-[4px]">
               By <span className="italic">{post.author}</span>on{" "}
@@ -34,7 +36,7 @@ const Blogs = () => {
                 );
               })}
             </div>
-          </div>
+          </div> */
         ))
       )}
     </div>
